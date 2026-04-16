@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tasks</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #f5f5f4;
+      --surface: #ffffff;
+      --border: #e7e5e4;
+      --text: #1c1917;
+      --muted: #78716c;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --danger: #dc2626;
+      --done-bg: #f0fdf4;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-top: 0.25rem;
+    }
+
+    /* ── Add form ── */
+    .add-form {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+    }
+
+    .add-form-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .add-form input[type="text"],
+    .add-form input[type="date"] {
+      padding: 0.6rem 0.875rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+
+    .add-form input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgb(37 99 235 / 0.1);
+    }
+
+    .add-form input::placeholder {
+      color: var(--muted);
+    }
+
+    .add-form-row input[type="date"] {
+      flex: 0 0 160px;
+      width: 160px;
+      color: var(--muted);
+    }
+
+    .add-form-row input[type="date"]:valid {
+      color: var(--text);
+    }
+
+    .btn {
+      padding: 0.6rem 1.125rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Tags input row */
+    .tags-input-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+      align-items: center;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      cursor: text;
+      min-height: 38px;
+    }
+
+    .tags-input-wrapper:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgb(37 99 235 / 0.1);
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.125rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: default;
+    }
+
+    .tag-pill button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      font-size: 0.7rem;
+      line-height: 1;
+      opacity: 0.6;
+    }
+
+    .tag-pill button:hover {
+      opacity: 1;
+    }
+
+    #tagRaw {
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 0.875rem;
+      color: var(--text);
+      min-width: 80px;
+      flex: 1;
+    }
+
+    #tagRaw::placeholder {
+      color: var(--muted);
+    }
+
+    /* ── Filters ── */
+    .filter-bar {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .filters {
+      display: flex;
+      gap: 0.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.25rem;
+    }
+
+    .filter-btn {
+      padding: 0.35rem 0.75rem;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .tag-filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.3rem 0.625rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .tag-filter-pill .x {
+      font-size: 0.65rem;
+      opacity: 0.7;
+    }
+
+    /* ── Task list ── */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .task-item {
+      display: grid;
+      grid-template-columns: 18px 1fr auto;
+      grid-template-rows: auto auto;
+      column-gap: 0.75rem;
+      row-gap: 0.25rem;
+      padding: 0.75rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      transition: box-shadow 0.15s, opacity 0.15s;
+      animation: slideIn 0.15s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .task-item:hover {
+      box-shadow: 0 2px 8px rgb(0 0 0 / 0.06);
+    }
+
+    .task-item.done {
+      background: var(--done-bg);
+      border-color: #bbf7d0;
+    }
+
+    .task-item.loading {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .task-item.overdue {
+      border-left: 3px solid var(--danger);
+    }
+
+    .task-item.due-today {
+      border-left: 3px solid #f59e0b;
+    }
+
+    .task-check {
+      width: 18px;
+      height: 18px;
+      grid-row: 1;
+      grid-column: 1;
+      margin-top: 2px;
+      flex-shrink: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .task-body {
+      grid-row: 1;
+      grid-column: 2;
+      display: flex;
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .task-text {
+      font-size: 0.9375rem;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .task-item.done .task-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .task-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      align-items: center;
+    }
+
+    .deadline-badge {
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .deadline-badge.overdue {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .deadline-badge.today {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .deadline-badge.future {
+      background: #eff6ff;
+      color: #1e40af;
+    }
+
+    .deadline-badge.done {
+      background: #f3f4f6;
+      color: var(--muted);
+    }
+
+    .task-actions {
+      grid-row: 1;
+      grid-column: 3;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.25rem;
+    }
+
+    .task-meta {
+      grid-row: 2;
+      grid-column: 2 / 4;
+      font-size: 0.725rem;
+      color: var(--muted);
+    }
+
+    .task-delete,
+    .task-edit {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0.2rem;
+      border-radius: 4px;
+      font-size: 0.875rem;
+      line-height: 1;
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s;
+    }
+
+    .task-item:hover .task-delete,
+    .task-item:hover .task-edit {
+      opacity: 1;
+    }
+
+    .task-delete:hover {
+      color: var(--danger);
+    }
+
+    .task-edit:hover {
+      color: var(--accent);
+    }
+
+    /* ── Inline edit form ── */
+    .task-item.editing {
+      background: #fff;
+      box-shadow: 0 0 0 2px var(--accent);
+      border-color: transparent;
+    }
+
+    .edit-form {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding-top: 0.25rem;
+    }
+
+    .edit-text-input {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.15s;
+    }
+
+    .edit-text-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgb(37 99 235 / 0.1);
+    }
+
+    .edit-meta-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .edit-actions {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: flex-end;
+    }
+
+    .btn-save {
+      padding: 0.4rem 0.875rem;
+      border: none;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-save:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-cancel {
+      padding: 0.4rem 0.875rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8125rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-cancel:hover {
+      border-color: var(--muted);
+      color: var(--text);
+    }
+
+    /* ── Tag colors (cycling) ── */
+    .tc-0 {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .tc-1 {
+      background: #fce7f3;
+      color: #9d174d;
+    }
+
+    .tc-2 {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .tc-3 {
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+
+    .tc-4 {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .tc-5 {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .tc-6 {
+      background: #e0f2fe;
+      color: #075985;
+    }
+
+    .tc-7 {
+      background: #f0fdf4;
+      color: #15803d;
+    }
+
+    /* ── Empty / Stats / Toast ── */
+    .empty {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+    }
+
+    .empty-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .empty p {
+      font-size: 0.9375rem;
+    }
+
+    .stats {
+      margin-top: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+
+    .clear-done {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.8125rem;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0;
+    }
+
+    .clear-done:hover {
+      color: var(--danger);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: #1c1917;
+      color: #fff;
+      padding: 0.625rem 1rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>Tasks</h1>
+      <p class="subtitle" id="dateLabel"></p>
+    </header>
+
+    <form class="add-form" id="addForm">
+      <input type="text" id="taskInput" placeholder="Task description…" autocomplete="off" maxlength="200" />
+      <div class="add-form-row">
+        <!-- Tags input -->
+        <div class="tags-input-wrapper" id="tagsWrapper" style="flex:1"
+          onclick="document.getElementById('tagRaw').focus()">
+          <input id="tagRaw" type="text" placeholder="Add tags…" maxlength="30" autocomplete="off" />
+        </div>
+        <!-- Deadline -->
+        <input type="date" id="deadlineInput" />
+        <button type="submit" class="btn btn-primary" id="addBtn">Add</button>
+      </div>
+    </form>
+
+    <div class="filter-bar">
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="active">Active</button>
+        <button class="filter-btn" data-filter="done">Done</button>
+      </div>
+      <div id="tagFilterArea"></div>
+    </div>
+
+    <div class="task-list" id="taskList"></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API = '/api/tasks';
+    let tasks = [];
+    let filter = 'all';
+    let activeTagFilter = null;
+
+    // Pending tags for the add form
+    let pendingTags = [];
+
+    // ── Utilities ──────────────────────────────────────────────
+
+    function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+    function escHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '';
+      return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function tagColorClass(tag) {
+      let h = 0;
+      for (let i = 0; i < tag.length; i++) h = (h * 31 + tag.charCodeAt(i)) >>> 0;
+      return 'tc-' + (h % 8);
+    }
+
+    function deadlineStatus(deadline, done) {
+      if (!deadline) return null;
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const d = new Date(deadline + 'T00:00:00');
+      if (done) return { label: `Due ${fmtDate(deadline)}`, cls: 'done' };
+      if (d < today) return { label: `Overdue · ${fmtDate(deadline)}`, cls: 'overdue' };
+      if (d.getTime() === today.getTime()) return { label: 'Due today', cls: 'today' };
+      return { label: `Due ${fmtDate(deadline)}`, cls: 'future' };
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    // ── Tags input (pending) ───────────────────────────────────
+
+    function renderPendingTags() {
+      const wrapper = document.getElementById('tagsWrapper');
+      const raw = document.getElementById('tagRaw');
+      // Remove old pills
+      wrapper.querySelectorAll('.tag-pill').forEach(el => el.remove());
+      pendingTags.forEach(tag => {
+        const pill = document.createElement('span');
+        pill.className = `tag-pill ${tagColorClass(tag)}`;
+        pill.innerHTML = `${escHtml(tag)}<button type="button" data-tag="${escHtml(tag)}">✕</button>`;
+        pill.querySelector('button').addEventListener('click', () => {
+          pendingTags = pendingTags.filter(t => t !== tag);
+          renderPendingTags();
+        });
+        wrapper.insertBefore(pill, raw);
+      });
+    }
+
+    function commitTagInput() {
+      const raw = document.getElementById('tagRaw');
+      const val = raw.value.trim().replace(/,/g, '');
+      if (val && !pendingTags.includes(val)) {
+        pendingTags.push(val);
+        renderPendingTags();
+      }
+      raw.value = '';
+    }
+
+    document.getElementById('tagRaw').addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ',' || e.key === 'Tab') {
+        e.preventDefault();
+        commitTagInput();
+      } else if (e.key === 'Backspace' && e.target.value === '' && pendingTags.length) {
+        pendingTags.pop();
+        renderPendingTags();
+      }
+    });
+
+    document.getElementById('tagRaw').addEventListener('blur', commitTagInput);
+
+    // ── API ───────────────────────────────────────────────────
+
+    async function apiFetch(path, opts = {}) {
+      const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+      if (!res.ok && res.status !== 204) throw new Error(await res.text());
+      if (res.status === 204) return null;
+      return res.json();
+    }
+
+    async function loadTasks() {
+      tasks = await apiFetch(API);
+      render();
+    }
+
+    // ── Actions ───────────────────────────────────────────────
+
+    async function addTask(text, tags, deadline) {
+      const payload = { id: uid(), text, tags, deadline: deadline || null, created: new Date().toISOString() };
+      const created = await apiFetch(API, { method: 'POST', body: JSON.stringify(payload) });
+      tasks.unshift(created);
+      render();
+    }
+
+    async function toggleTask(id, done) {
+      setItemLoading(id, true);
+      const updated = await apiFetch(`${API}/${id}`, { method: 'PATCH', body: JSON.stringify({ done }) });
+      tasks = tasks.map(t => t.id === id ? updated : t);
+      render();
+    }
+
+    async function deleteTask(id) {
+      setItemLoading(id, true);
+      await apiFetch(`${API}/${id}`, { method: 'DELETE' });
+      tasks = tasks.filter(t => t.id !== id);
+      render();
+    }
+
+    async function clearCompleted() {
+      await apiFetch(`${API}/completed`, { method: 'DELETE' });
+      tasks = tasks.filter(t => !t.done);
+      render();
+      showToast('Completed tasks cleared');
+    }
+
+    function setItemLoading(id, on) {
+      document.querySelector(`.task-item[data-id="${id}"]`)?.classList.toggle('loading', on);
+    }
+
+    // ── Render ────────────────────────────────────────────────
+
+    function allTags() {
+      const set = new Set();
+      tasks.forEach(t => (t.tags || []).forEach(tag => set.add(tag)));
+      return [...set].sort();
+    }
+
+    function render() {
+      renderTagFilterArea();
+
+      let visible = tasks.filter(t =>
+        filter === 'all' ? true : filter === 'done' ? t.done : !t.done
+      );
+      if (activeTagFilter) {
+        visible = visible.filter(t => (t.tags || []).includes(activeTagFilter));
+      }
+
+      const list = document.getElementById('taskList');
+      const stats = document.getElementById('stats');
+
+      if (visible.length === 0) {
+        const msgs = {
+          all: { icon: '📋', text: 'No tasks yet — add one above.' },
+          active: { icon: '✅', text: 'Nothing left to do!' },
+          done: { icon: '📭', text: 'No completed tasks.' },
+        };
+        const m = msgs[filter];
+        list.innerHTML = `<div class="empty"><div class="empty-icon">${m.icon}</div><p>${m.text}</p></div>`;
+      } else {
+        list.innerHTML = visible.map(t => {
+          const dl = deadlineStatus(t.deadline, t.done);
+          const isOverdue = dl?.cls === 'overdue';
+          const isToday = dl?.cls === 'today';
+          const tagPills = (t.tags || []).map(tag =>
+            `<span class="tag-pill ${tagColorClass(tag)}" style="cursor:pointer" data-tag-filter="${escHtml(tag)}">${escHtml(tag)}</span>`
+          ).join('');
+          const dlBadge = dl ? `<span class="deadline-badge ${dl.cls}">${dl.label}</span>` : '';
+          const metaParts = [`Added ${fmtDate(t.created)}`];
+          if (t.completed) metaParts.push(`· Completed ${fmtDate(t.completed)}`);
+
+          return `
+          <div class="task-item ${t.done ? 'done' : ''} ${isOverdue ? 'overdue' : ''} ${isToday ? 'due-today' : ''}" data-id="${t.id}">
+            <input class="task-check" type="checkbox" ${t.done ? 'checked' : ''} data-id="${t.id}" />
+            <div class="task-body">
+              <span class="task-text">${escHtml(t.text)}</span>
+              ${(tagPills || dlBadge) ? `<div class="task-badges">${tagPills}${dlBadge}</div>` : ''}
+            </div>
+            <div class="task-actions">
+              <button class="task-edit" data-id="${t.id}" title="Edit">✎</button>
+              <button class="task-delete" data-id="${t.id}" title="Delete">✕</button>
+            </div>
+            <span class="task-meta">${metaParts.join(' ')}</span>
+          </div>`;
+        }).join('');
+      }
+
+      const total = tasks.length;
+      const done = tasks.filter(t => t.done).length;
+      stats.innerHTML = total === 0 ? '' : `
+      <span>${total - done} remaining</span>
+      ${done > 0 ? `<button class="clear-done" id="clearDone">Clear completed (${done})</button>` : ''}
+    `;
+      document.getElementById('clearDone')?.addEventListener('click', clearCompleted);
+
+      // Tag filter clicks on task pills
+      list.querySelectorAll('[data-tag-filter]').forEach(el => {
+        el.addEventListener('click', () => {
+          activeTagFilter = el.dataset.tagFilter;
+          render();
+        });
+      });
+    }
+
+    // ── Inline edit ───────────────────────────────────────────
+
+    let editingTags = [];
+
+    function openEditForm(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+
+      const item = document.querySelector(`.task-item[data-id="${id}"]`);
+      if (!item) return;
+
+      item.classList.add('editing');
+      editingTags = [...(task.tags || [])];
+
+      // Build the inline form HTML
+      item.innerHTML = `
+      <form class="edit-form" data-edit-id="${escHtml(id)}">
+        <input
+          class="edit-text-input"
+          type="text"
+          value="${escHtml(task.text)}"
+          maxlength="200"
+          autocomplete="off"
+        />
+        <div class="edit-meta-row">
+          <div class="tags-input-wrapper" id="editTagsWrapper" style="flex:1" onclick="document.getElementById('editTagRaw').focus()">
+            <input id="editTagRaw" type="text" placeholder="Add tags…" maxlength="30" autocomplete="off" />
+          </div>
+          <input type="date" class="add-form" style="padding:0.5rem 0.75rem;border:1px solid var(--border);border-radius:8px;font-size:0.875rem;background:var(--bg);color:var(--text);outline:none;" id="editDeadlineInput" value="${task.deadline || ''}" />
+        </div>
+        <div class="edit-actions">
+          <button type="button" class="btn-cancel" data-cancel-id="${escHtml(id)}">Cancel</button>
+          <button type="submit" class="btn-save">Save</button>
+        </div>
+      </form>`;
+
+      // Render existing tags into the edit tag wrapper
+      renderEditTags();
+
+      // Focus the text input
+      item.querySelector('.edit-text-input').focus();
+      item.querySelector('.edit-text-input').select();
+
+      // Tag input events
+      const editTagRaw = document.getElementById('editTagRaw');
+      editTagRaw.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ',' || e.key === 'Tab') {
+          e.preventDefault();
+          commitEditTag();
+        } else if (e.key === 'Backspace' && e.target.value === '' && editingTags.length) {
+          editingTags.pop();
+          renderEditTags();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          render();
+        }
+      });
+      editTagRaw.addEventListener('blur', commitEditTag);
+
+      // Cancel button
+      item.querySelector('[data-cancel-id]').addEventListener('click', () => render());
+
+      // Escape on text input
+      item.querySelector('.edit-text-input').addEventListener('keydown', e => {
+        if (e.key === 'Escape') render();
+      });
+
+      // Form submit
+      item.querySelector('.edit-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        commitEditTag();
+        const newText = item.querySelector('.edit-text-input').value.trim();
+        if (!newText) return;
+        const newDeadline = document.getElementById('editDeadlineInput').value || null;
+        const newTags = [...editingTags];
+        try {
+          const updated = await apiFetch(`${API}/${id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ text: newText, deadline: newDeadline, tags: newTags })
+          });
+          tasks = tasks.map(t => t.id === id ? updated : t);
+          render();
+          showToast('Task updated');
+        } catch {
+          showToast('Failed to update task');
+          render();
+        }
+      });
+    }
+
+    function renderEditTags() {
+      const wrapper = document.getElementById('editTagsWrapper');
+      if (!wrapper) return;
+      const raw = document.getElementById('editTagRaw');
+      wrapper.querySelectorAll('.tag-pill').forEach(el => el.remove());
+      editingTags.forEach(tag => {
+        const pill = document.createElement('span');
+        pill.className = `tag-pill ${tagColorClass(tag)}`;
+        pill.innerHTML = `${escHtml(tag)}<button type="button">✕</button>`;
+        pill.querySelector('button').addEventListener('click', () => {
+          editingTags = editingTags.filter(t => t !== tag);
+          renderEditTags();
+        });
+        wrapper.insertBefore(pill, raw);
+      });
+    }
+
+    function commitEditTag() {
+      const raw = document.getElementById('editTagRaw');
+      if (!raw) return;
+      const val = raw.value.trim().replace(/,/g, '');
+      if (val && !editingTags.includes(val)) {
+        editingTags.push(val);
+        renderEditTags();
+      }
+      raw.value = '';
+    }
+
+    function renderTagFilterArea() {
+      const area = document.getElementById('tagFilterArea');
+      if (!activeTagFilter) { area.innerHTML = ''; return; }
+      const cls = tagColorClass(activeTagFilter);
+      area.innerHTML = `
+      <button class="tag-filter-pill ${cls}" id="clearTagFilter">
+        ${escHtml(activeTagFilter)} <span class="x">✕</span>
+      </button>`;
+      document.getElementById('clearTagFilter').addEventListener('click', () => {
+        activeTagFilter = null;
+        render();
+      });
+    }
+
+    // ── Events ────────────────────────────────────────────────
+
+    document.getElementById('addForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      // Commit any partial tag text
+      commitTagInput();
+      const input = document.getElementById('taskInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const deadline = document.getElementById('deadlineInput').value;
+      const tags = [...pendingTags];
+      const btn = document.getElementById('addBtn');
+      btn.disabled = true;
+      try {
+        await addTask(text, tags, deadline);
+        input.value = '';
+        document.getElementById('deadlineInput').value = '';
+        pendingTags = [];
+        renderPendingTags();
+      } catch { showToast('Failed to add task'); }
+      finally { btn.disabled = false; input.focus(); }
+    });
+
+    document.getElementById('taskList').addEventListener('change', async e => {
+      if (!e.target.matches('.task-check')) return;
+      try { await toggleTask(e.target.dataset.id, e.target.checked); }
+      catch { showToast('Failed to update task'); await loadTasks(); }
+    });
+
+    document.getElementById('taskList').addEventListener('click', async e => {
+      if (e.target.matches('.task-edit')) {
+        openEditForm(e.target.dataset.id);
+        return;
+      }
+      if (!e.target.matches('.task-delete')) return;
+      try { await deleteTask(e.target.dataset.id); }
+      catch { showToast('Failed to delete task'); }
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        filter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        render();
+      });
+    });
+
+    document.getElementById('dateLabel').textContent = new Date().toLocaleDateString('en-US', {
+      weekday: 'long', month: 'long', day: 'numeric'
+    });
+
+    loadTasks();
+  </script>
+</body>
+
+</html>
